@@ -9,6 +9,7 @@
   <!-- Fusion packages -->
   <ItemGroup>
     <PackageReference Include="ActualLab.Fusion.Server" />
+    <PackageReference Include="ActualLab.Fusion.Mesh" />
   </ItemGroup>
 
   <!-- Other packages -->

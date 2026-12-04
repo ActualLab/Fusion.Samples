@@ -8,11 +8,11 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@actuallab/core": "^16.1.13",
-    "@actuallab/rpc": "^16.1.13",
-    "@actuallab/fusion": "^16.1.13",
-    "@actuallab/fusion-rpc": "^16.1.13",
-    "@actuallab/fusion-react": "^16.1.13"
+    "@actuallab/core": "^16.1.30",
+    "@actuallab/rpc": "^16.1.30",
+    "@actuallab/fusion": "^16.1.30",
+    "@actuallab/fusion-rpc": "^16.1.30",
+    "@actuallab/fusion-react": "^16.1.30"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -1,10 +1,11 @@
 using System.Runtime.Serialization;
 using System.Text.Json.Serialization;
 using ActualLab.Rpc;
+using MessagePack;
 
 namespace Samples.Blazor.Abstractions;
 
-[DataContract]
+[DataContract, MessagePackObject]
 [method: JsonConstructor]
 public sealed partial class Screenshot(int width, int height, byte[] data, TimeSpan frameOffset = default)
 {
@@ -14,10 +15,10 @@ public sealed partial class Screenshot(int width, int height, byte[] data, TimeS
         "Hh4eHh4eHh7/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QA" +
         "FAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ALLAB//Z");
 
-    [DataMember] public int Width { get; } = width;
-    [DataMember] public int Height { get; } = height;
-    [DataMember] public byte[] Data { get; } = data;
-    [DataMember] public TimeSpan FrameOffset { get; init; } = frameOffset;
+    [DataMember(Order = 0), Key(0)] public int Width { get; } = width;
+    [DataMember(Order = 1), Key(1)] public int Height { get; } = height;
+    [DataMember(Order = 2), Key(2)] public byte[] Data { get; } = data;
+    [DataMember(Order = 3), Key(3)] public TimeSpan FrameOffset { get; init; } = frameOffset;
 
     public Screenshot() : this(1, 1, OnePixelData) { }
 }

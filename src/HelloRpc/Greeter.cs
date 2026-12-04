@@ -1,6 +1,7 @@
 using System.Runtime.Serialization;
 using ActualLab.Rpc;
 using ActualLab.Rpc.Infrastructure;
+using MessagePack;
 
 namespace Samples.HelloRpc;
 
@@ -11,9 +12,9 @@ public interface IGreeter : IRpcService
     Task<Message> SayHello(string name, CancellationToken cancellationToken = default);
 }
 
-[DataContract]
+[DataContract, MessagePackObject]
 public sealed partial record Message(
-    [property: DataMember(Order = 0)] string Text
+    [property: DataMember(Order = 0), Key(0)] string Text
     );
 
 public class Greeter(IClientNotifier clientNotifier) : IGreeter

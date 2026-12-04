@@ -1,15 +1,15 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.Runtime.Serialization;
+﻿using System.Runtime.Serialization;
+using MessagePack;
 
 namespace Samples.Benchmark;
 
-[DataContract, MessagePack.MessagePackObject]
+[DataContract, MessagePackObject]
 public sealed partial record TestItem : IHasId<long>
 {
-    [Key]
-    [DataMember(Order = 0), MessagePack.Key(0)] public long Id { get; init; }
-    [DataMember(Order = 1), MessagePack.Key(1)] public long Version { get; init; }
-    [DataMember(Order = 2), MessagePack.Key(2)] public DateTime CreatedAt { get; init; }
-    [DataMember(Order = 3), MessagePack.Key(3)] public DateTime ModifiedAt { get; init; }
-    [DataMember(Order = 4), MessagePack.Key(4)] public string Name { get; init; } = "";
+    [System.ComponentModel.DataAnnotations.Key]
+    [DataMember(Order = 0), Key(0)] public long Id { get; init; }
+    [DataMember(Order = 1), Key(1)] public long Version { get; init; }
+    [DataMember(Order = 2), Key(2)] public DateTime CreatedAt { get; init; }
+    [DataMember(Order = 3), Key(3)] public DateTime ModifiedAt { get; init; }
+    [DataMember(Order = 4), Key(4)] public string Name { get; init; } = "";
 }

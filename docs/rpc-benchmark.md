@@ -46,7 +46,7 @@ Key client options:
 - `-w <WorkerCount>` - the total number of worker tasks
 - `-d <TestDuration>` - the duration of each test in seconds, the default is `5`
 - `-n <TryCount>` - the number of times to run each test to select the best result, the default is `4`
-- `-l <Libraries>` - comma-separated list of libraries to benchmark, which must be a subset of `Rpc,SignalR,StreamJsonRpc,MagicOnion,Grpc,Http`, the default is full set
+- `-l <Libraries>` - comma-separated list of libraries to benchmark, which must be a subset of `Rpc,SignalR,SignalRJson,StreamJsonRpc,Grpc,Http`, the default is `Rpc,SignalR,Grpc,StreamJsonRpc,Http`. `SignalR` uses SignalR's MessagePack hub protocol (ported to MessagePack v4, see `Shared/MessagePackV4HubProtocol.cs`), `SignalRJson` (or `srjs`) its JSON protocol. `MagicOnion` is disabled for now: it's built on MessagePack v3, which can't run next to Fusion's MessagePack v4
 - `-f <Format>` - RPC serialization format to use in ActualLab.Rpc tests, the default is `msgpack6c`
 - `-s` - enable per-framework parameter search: automatically finds the best `-w` and `-cc` for each framework using coordinate descent with exponential step search, then runs the full benchmark with those parameters. This eliminates bias from fixed parameters that may favor one framework over another. Latency percentiles (p50/p95/p99) are also measured for calls benchmarks.
 - `-wait` - wait for a key press before terminating.

@@ -149,6 +149,10 @@ RPC streaming:
 dotnet run -c Release --project src/RpcBenchmark/RpcBenchmark.csproj --no-launch-profile -- test -b streams -l rpc,grpc,signalr -f msgpack6c -s -n 6
 ```
 
+> Since Fusion 16.2, `-l signalr` runs SignalR with its MessagePack hub protocol, and `-l signalrjson`
+> (`srjs`) with the JSON one. The figures below predate that and were measured with SignalR's JSON
+> protocol. MagicOnion is disabled until it supports MessagePack v4, so its figures are from Fusion 16.1.
+
 > The figures in this section were measured on 2026-11-14, when `RpcBenchmark` always used TLS and
 > stream tests counted whole streams. Since then no TLS became the default (`-tls` turns it on) and
 > stream tests count the items received inside the measurement window, so add `-tls` to the commands

@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 using Grpc.Net.Client;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.AspNetCore.SignalR.Protocol;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using ActualLab.RestEase;
 using ActualLab.Rpc;
 using ActualLab.Rpc.Clients;
@@ -21,6 +23,7 @@ public sealed class ClientFactories
     public readonly string RpcTransport;
     public readonly Func<ITestService> Rpc;
     public readonly Func<ITestService> SignalR;
+    public readonly Func<ITestService> SignalRJson;
     public readonly Func<ITestService> StreamJsonRpc;
     public readonly Func<ITestService> MagicOnion;
     public readonly Func<ITestService> Grpc;
@@ -30,6 +33,7 @@ public sealed class ClientFactories
         => libraryKind switch {
             LibraryKind.ActualLabRpc => ($"ActualLab.Rpc ({RpcTransport})", Rpc),
             LibraryKind.SignalR => ("SignalR", SignalR),
+            LibraryKind.SignalRJson => ("SignalR (JSON)", SignalRJson),
             LibraryKind.StreamJsonRpc => ("StreamJsonRpc", StreamJsonRpc),
             LibraryKind.MagicOnion => ("MagicOnion", MagicOnion),
             LibraryKind.Grpc => ("gRPC", Grpc),
@@ -44,13 +48,40 @@ public sealed class ClientFactories
         RpcTransport = rpcTransport;
         Rpc = CreateClientFactory<ITestService>();
         SignalR = CreateClientFactory<SignalRTestClient>();
+        SignalRJson = CreateClientFactory<SignalRJsonTestClient>();
         StreamJsonRpc = CreateClientFactory<StreamJsonRpcTestClient>();
-        MagicOnion = CreateClientFactory<MagicOnionTestClient>();
+        // MagicOnion is built on MessagePack v3, which can't run next to Fusion's MessagePack v4
+        // MagicOnion = CreateClientFactory<MagicOnionTestClient>();
+        MagicOnion = () => throw new NotSupportedException("MagicOnion doesn't support MessagePack v4 yet.");
         Grpc = CreateClientFactory<GrpcTestClient>();
         Http = CreateClientFactory<HttpTestClient>();
     }
 
     // Private methods
+
+    private HubConnection NewHubConnection(bool useMessagePack)
+    {
+        var connection = new HubConnectionBuilder()
+            .WithUrl($"{BaseUrl}hubs/testService", options => {
+                options.Transports = HttpTransportType.WebSockets;
+                options.HttpMessageHandlerFactory = _ => new SocketsHttpHandler() {
+                    PooledConnectionLifetime = TimeSpan.FromDays(1),
+                    EnableMultipleHttp2Connections = true,
+                    MaxConnectionsPerServer = 20_000,
+                    SslOptions = new SslClientAuthenticationOptions() {
+                        RemoteCertificateValidationCallback = (_, _, _, _) => true,
+                    },
+                };
+                options.WebSocketConfiguration = ws => {
+                    ws.HttpVersion = HttpVersion.Version11;
+                    ws.HttpVersionPolicy = HttpVersionPolicy.RequestVersionExact;
+                    ws.RemoteCertificateValidationCallback = (_, _, _, _) => true;
+                };
+            });
+        if (useMessagePack)
+            connection.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IHubProtocol, MessagePackV4HubProtocol>());
+        return connection.Build();
+    }
 
     private Func<ITestService> CreateClientFactory<TClient>()
         where TClient : class, ITestService
@@ -126,27 +157,8 @@ public sealed class ClientFactories
             });
 
         // SignalR
-        services.AddSingleton(c => {
-            var connection = new HubConnectionBuilder()
-                .WithUrl($"{BaseUrl}hubs/testService", options => {
-                    options.Transports = HttpTransportType.WebSockets;
-                    options.HttpMessageHandlerFactory = _ => new SocketsHttpHandler() {
-                        PooledConnectionLifetime = TimeSpan.FromDays(1),
-                        EnableMultipleHttp2Connections = true,
-                        MaxConnectionsPerServer = 20_000,
-                        SslOptions = new SslClientAuthenticationOptions() {
-                            RemoteCertificateValidationCallback = (_, _, _, _) => true,
-                        },
-                    };
-                    options.WebSocketConfiguration = ws => {
-                        ws.HttpVersion = HttpVersion.Version11;
-                        ws.HttpVersionPolicy = HttpVersionPolicy.RequestVersionExact;
-                        ws.RemoteCertificateValidationCallback = (_, _, _, _) => true;
-                    };
-                })
-                .Build();
-            return connection;
-        });
+        services.AddSingleton(_ => NewHubConnection(useMessagePack: true));
+        services.AddSingleton(_ => new JsonHubConnection(NewHubConnection(useMessagePack: false)));
 
         // gRPC
         services.AddSingleton(c => {

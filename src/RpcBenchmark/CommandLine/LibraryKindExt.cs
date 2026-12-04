@@ -11,6 +11,7 @@ public static class LibraryKindExt
         return value switch {
             "rpc" => LibraryKind.ActualLabRpc,
             "sr" => LibraryKind.SignalR,
+            "srjs" => LibraryKind.SignalRJson,
             "jsonrpc" => LibraryKind.StreamJsonRpc,
             "vsjsonrpc" => LibraryKind.StreamJsonRpc,
             "mo" => LibraryKind.MagicOnion,

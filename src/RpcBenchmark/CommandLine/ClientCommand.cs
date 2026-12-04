@@ -23,10 +23,11 @@ public partial class ClientCommand : BenchmarkCommandBase
 
     [CommandLineArgument]
     [Description("Libraries/APIs to benchmark.")]
-    [ValueDescription("Any subset of Rpc, SignalR, Grpc, MagicOnion, StreamJsonRpc, Http")]
+    [ValueDescription("Any subset of Rpc, SignalR, SignalRJson, Grpc, MagicOnion, StreamJsonRpc, Http")]
     [ValidateRange(1, null)]
     [Alias("l")]
-    public string Libraries { get; set; } = "Rpc, SignalR, Grpc, MagicOnion, StreamJsonRpc, Http";
+    // MagicOnion is built on MessagePack v3, which can't run next to Fusion's MessagePack v4
+    public string Libraries { get; set; } = "Rpc, SignalR, Grpc, StreamJsonRpc, Http";
 
     [CommandLineArgument]
     [Description("Client concurrency - the number of worker tasks using a single client.")]

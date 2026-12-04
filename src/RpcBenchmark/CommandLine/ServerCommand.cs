@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.SignalR.Protocol;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Ookii.CommandLine;
 using Ookii.CommandLine.Commands;
 using Samples.RpcBenchmark.Server;
@@ -49,12 +51,13 @@ public partial class ServerCommand : BenchmarkCommandBase
             services.AddSignalR(hub => {
                 hub.MaximumParallelInvocationsPerClient = 1000; // Can't be too high, otherwise SignalR fails!
                 hub.DisableImplicitFromServicesParameters = true;
-            });
+            }).Services.TryAddEnumerable(ServiceDescriptor.Singleton<IHubProtocol, MessagePackV4HubProtocol>());
             var rpc = services.AddRpc().UseBenchmarkWireFormats();
             rpc.AddWebSocketServer();
             rpc.AddHttpServer();
             services.AddGrpc(o => o.IgnoreUnknownServices = true);
-            services.AddMagicOnion();
+            // MagicOnion is built on MessagePack v3, which can't run next to Fusion's MessagePack v4
+            // services.AddMagicOnion();
             services.Configure<RouteOptions>(c => c.SuppressCheckForUnhandledSecurityMetadata = true);
 
             // Benchmark services
@@ -113,7 +116,7 @@ public partial class ServerCommand : BenchmarkCommandBase
             // There is a bug in MO that triggers "Ambiguous match found for MapGrpcService" error
             // due to new overloads of MapGrpcService method in .NET 10.
             // We fix it by manually registering MagicOnion service on the next line.
-            app.MapGrpcServiceFixed<MagicOnionTestService>();
+            // app.MapGrpcServiceFixed<MagicOnionTestService>();
             app.MapStreamJsonRpcService<JsonRpcTestService>("stream-json-rpc");
             app.MapTestService<TestService>("/api/testService");
             app.MapGet("/gc-collect", async () => {
@@ -128,7 +131,7 @@ public partial class ServerCommand : BenchmarkCommandBase
                 app.Urls.Add(http2Url);
         }
         catch (Exception error) {
-            await Error.WriteLineAsync($"WebApplication configuration failed: {error.Message}");
+            await Error.WriteLineAsync($"WebApplication configuration failed: {error}");
             return 1;
         }
 

@@ -8,3 +8,5 @@ Dockerfile
 *.yml
 **/bin/
 **/obj/
+artifacts/
+tmp/
